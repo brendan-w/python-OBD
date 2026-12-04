@@ -1,5 +1,8 @@
 import random
 
+import pytest
+
+from obd import commands
 from obd.protocols import *
 
 LEGACY_PROTOCOLS = [
@@ -176,3 +179,34 @@ def test_multi_line_mode_03():
         r = p(test_case)
         assert len(r) == 1
         check_message(r[0], len(test_case), 0x10, correct_data)
+
+
+@pytest.mark.parametrize("protocol_", LEGACY_PROTOCOLS)
+@pytest.mark.parametrize("mode,command", [
+    (0x43, commands.GET_DTC),
+    (0x47, commands.GET_CURRENT_DTC),
+])
+@pytest.mark.parametrize("payloads,expected", [
+    (["00 00 00 00 00 00"], []),
+    (["01 33 01 04 00 00"], ["P0133", "P0104"]),
+    (["01 33 01 04 03 00", "03 01 00 00 00 00"],
+     ["P0133", "P0104", "P0300", "P0301"]),
+])
+def test_dtc_command_from_legacy_frames(protocol_, mode, command, payloads, expected):
+    # Synthetic ELM responses: mode followed by pairs of DTC bytes, with no
+    # PID, count or sequence byte. The ELM adapter handles the checksum.
+    lines = ["48 6B 10 %02X %s FF" % (mode, payload) for payload in payloads]
+    messages = protocol_([])(lines)
+
+    assert len(messages) == 1
+    assert messages[0].data[:2] == bytearray([mode, 0x00])
+    response = command(messages)
+    assert [code for code, description in response.value] == expected
+
+
+@pytest.mark.parametrize("protocol_", LEGACY_PROTOCOLS)
+def test_pending_dtc_rejects_mixed_response_modes(protocol_):
+    assert protocol_([])([
+        "48 6B 10 47 01 33 00 00 00 00 FF",
+        "48 6B 10 43 01 04 00 00 00 00 FF",
+    ]) == []
