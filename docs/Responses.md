@@ -27,6 +27,21 @@ if not r.is_null():
 ---
 
 
+## Wideband oxygen sensor readings
+
+For Mode 01 PIDs 34–3B (hex), one sensor reply contains both pump current
+and measured fuel–air equivalence ratio (lambda). Read both from the same sample:
+
+```python
+response = connection.query(obd.commands.O2_S1_WR_CURRENT)
+current = response.value
+ratio = response.equivalence_ratio()
+```
+
+The ratio is dimensionless. The default full-scale ratio is 2. If the ECU
+reports a different maximum in the first data byte of PID 4F, pass it as
+`max_ratio`. The method returns `None` when the ratio bytes are unavailable.
+
 ## Pint Values
 
 The `value` property typically contains a [Pint](http://pint.readthedocs.io/en/latest/) `Quantity` object, but can also hold complex structures (depending on the request). Pint quantities combine a value and unit into a single class, and are used to represent physical values such as "4 seconds", and "88 mph". This allows for consistency when doing math and unit conversions. Pint maintains a registry of units, which is exposed in python-OBD as `obd.Unit`.

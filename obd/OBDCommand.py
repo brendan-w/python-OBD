@@ -87,13 +87,13 @@ class OBDCommand:
         # filter for applicable messages (from the right ECU(s))
         messages = [m for m in messages if (self.ecu & m.ecu) > 0]
 
+        # Capture the response before adding any decoder padding.
+        r = OBDResponse(self, messages)
+
         # guarantee data size for the decoder
         for m in messages:
             self.__constrain_message_data(m)
 
-        # create the response object with the raw data received
-        # and reference to original command
-        r = OBDResponse(self, messages)
         if messages:
             r.value = self.decode(messages)
         else:
