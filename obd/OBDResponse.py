@@ -107,7 +107,8 @@ class StatusTest():
 
 class Monitor:
     def __init__(self):
-        self._tests = {}  # tid : MonitorTest
+        self._results = []  # All reported results, in response order
+        self._tests = {}  # Latest MonitorTest for each TID
 
         # make the standard TIDs available as null monitor tests
         # until real data comes it. This also prevents things from
@@ -120,13 +121,14 @@ class Monitor:
             self._tests[tid] = null_test
 
     def add_test(self, test):
+        self._results.append(test)
         self._tests[test.tid] = test
         if test.name is not None:
             self.__dict__[test.name] = test
 
     @property
     def tests(self):
-        return [test for test in self._tests.values() if not test.is_null()]
+        return [test for test in self._results if not test.is_null()]
 
     def __str__(self):
         if len(self.tests) > 0:

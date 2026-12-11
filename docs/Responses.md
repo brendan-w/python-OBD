@@ -218,6 +218,8 @@ response.value["MISFIRE_COUNT"]
 response.value[0x0C] # TID for MISFIRE_COUNT
 ```
 
+Use `response.value.tests` to read all reported results in response order. A vehicle can return the same TID more than once with different units. Looking up a TID directly returns its last result.
+
 All `MonitorTest` objects have the following properties: (for null tests, these are set to `None`)
 
 ```python
