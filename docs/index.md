@@ -16,6 +16,24 @@ Install the latest release from pypi:
 $ pip install obd
 ```
 
+### Installing in a virtual environment
+
+If `pip` reports `externally-managed-environment` on Raspberry Pi OS Bookworm or another Linux distribution, install python-OBD in a virtual environment.
+
+On Raspberry Pi OS or Debian, run `sudo apt install python3-venv` if Python cannot create the virtual environment because `venv` or `ensurepip` is missing.
+
+Run these commands from your project directory.
+
+```shell
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install obd
+```
+
+In each new terminal, run `source .venv/bin/activate` from the project directory before running scripts that import `obd`.
+
+### Bluetooth on Linux
+
 *Note: If you are using a Bluetooth adapter on Linux, you may also need to install and configure your Bluetooth stack. On Debian-based systems, this usually means installing the following packages:*
 
 ```shell
