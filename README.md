@@ -12,6 +12,9 @@ Installation
 $ pip install obd
 ```
 
+If `pip` reports `externally-managed-environment`, follow the
+[virtual environment instructions](https://python-obd.readthedocs.io/en/latest/#installing-in-a-virtual-environment).
+
 Basic Usage
 -----------
 
