@@ -35,6 +35,7 @@ from .protocols import ECU, ECU_HEADER
 from .OBDResponse import OBDResponse
 
 import logging
+from copy import copy
 
 logger = logging.getLogger(__name__)
 
@@ -90,12 +91,9 @@ class OBDCommand:
         # Capture the response before adding any decoder padding.
         r = OBDResponse(self, messages)
 
-        # guarantee data size for the decoder
-        for m in messages:
-            self.__constrain_message_data(m)
-
         if messages:
-            r.value = self.decode(messages)
+            # Only the decoder should see padding added to short replies.
+            r.value = self.decode([self.__constrain_message_data(m) for m in messages])
         else:
             logger.info(str(self) + " did not receive any acceptable messages")
 
@@ -113,12 +111,15 @@ class OBDCommand:
                     "Trimmed message: %s", len_msg_data, self.bytes,
                     repr(message.data))
             elif len_msg_data < self.bytes:
-                # pad the right with zeros
-                message.data += (b'\x00' * (self.bytes - len_msg_data))
+                # Keep padding out of the original reply if it is decoded again.
+                message = copy(message)
+                message.data = message.data.ljust(self.bytes, b'\x00')
                 logger.debug(
                     "Message was shorter than expected (%s<%s). " +
                     "Padded message: %s", len_msg_data, self.bytes,
                     repr(message.data))
+
+        return message
 
     def __str__(self):
         if self.header != ECU_HEADER.ENGINE:

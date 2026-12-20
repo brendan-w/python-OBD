@@ -40,7 +40,8 @@ ratio = response.equivalence_ratio()
 
 The ratio is dimensionless. The default full-scale ratio is 2. If the ECU
 reports a different maximum in the first data byte of PID 4F, pass it as
-`max_ratio`. The method returns `None` when the ratio bytes are unavailable.
+`max_ratio`. A zero maximum uses the default scale. The method returns
+`None` if either ratio byte is missing, even when decoding the same reply again.
 
 ## Pint Values
 
