@@ -53,6 +53,18 @@ class OBDResponse:
         self.messages = messages if messages else []
         self.value = None
         self.time = time.time()
+        self._wideband_ratio_word = None
+        if self.messages:
+            data = self.messages[0].data
+            if len(data) >= 4 and data[0] == 0x41 and 0x34 <= data[1] <= 0x3B:
+                self._wideband_ratio_word = (data[2] << 8) | data[3]
+
+    def equivalence_ratio(self, max_ratio=2):
+        """Measured lambda from a wideband oxygen current response (Mode 01)."""
+        from .UnitsAndScaling import Unit
+        if self._wideband_ratio_word is None:
+            return None
+        return self._wideband_ratio_word * ((max_ratio or 2) / 65536.0) * Unit.ratio
 
     @property
     def unit(self):
