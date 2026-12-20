@@ -101,8 +101,8 @@ class LegacyProtocol(Protocol):
         #       fixing ugly inconsistencies between the two protocols here.
         # ~~~~
 
-        if mode == 0x43:
-            # GET_DTC requests return frames with no PID or order bytes
+        if mode in (0x43, 0x47):
+            # Stored and pending DTCs have no PID or order bytes.
             # accumulate all of the data, minus the Mode bytes of each frame
 
             # Ex.
@@ -113,7 +113,7 @@ class LegacyProtocol(Protocol):
             # 48 6B 10 43 03 04 00 00 00 00 ck
             #             [     Data      ]
 
-            message.data = bytearray([0x43, 0x00])  # forge the mode byte and CAN's DTC_count byte
+            message.data = bytearray([mode, 0x00])  # preserve the mode and insert CAN's DTC_count byte
             for f in frames:
                 message.data += f.data[1:]
 
