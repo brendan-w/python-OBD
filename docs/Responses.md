@@ -218,6 +218,8 @@ response.value["MISFIRE_COUNT"]
 response.value[0x0C] # TID for MISFIRE_COUNT
 ```
 
+A vehicle can report the same TID more than once, even with different units. Use `response.value.tests` to see every decoded result in response order, including earlier failures. Looking up a test by TID or standard name returns the last decoded result for that test.
+
 All `MonitorTest` objects have the following properties: (for null tests, these are set to `None`)
 
 ```python
@@ -227,8 +229,8 @@ result.tid      # integer Test ID for this test
 result.name     # test name
 result.desc     # test description
 result.value    # value of the test (will be a Pint value, or in rare cases, a boolean)
-result.min      # maximum acceptable value
-result.max      # minimum acceptable value
+result.min      # minimum acceptable value
+result.max      # maximum acceptable value
 result.passed   # boolean marking the test as passing
 ```
 

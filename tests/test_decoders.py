@@ -368,3 +368,20 @@ def test_monitor():
     # make sure that the standard tests are null
     for tid in TEST_IDS:
         assert v[tid].is_null()
+
+
+def test_monitor_repeated_tid_keeps_earlier_failure():
+    # Mode 06, cylinder 2. The first count exceeds its limit, the last passes.
+    monitor = d.monitor(m("46"
+                          "A30C0100110001000C"  # count 17, range 1-12
+                          "A30B0100030001000C"  # average 3
+                          "A30C0100070001000C"))  # count 7
+
+    first, average, last = monitor.tests
+    assert [first.tid, average.tid, last.tid] == [0x0C, 0x0B, 0x0C]
+    assert first.value == 17 * Unit.count
+    assert not first.passed
+    assert last.value == 7 * Unit.count
+    assert last.passed
+    assert monitor[0x0C] is monitor.MISFIRE_COUNT is monitor["MISFIRE_COUNT"] is last
+    assert monitor.MISFIRE_AVERAGE is average
