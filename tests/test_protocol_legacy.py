@@ -205,6 +205,20 @@ def test_dtc_command_from_legacy_frames(protocol_, mode, command, payloads, expe
 
 
 @pytest.mark.parametrize("protocol_", LEGACY_PROTOCOLS)
+def test_pending_dtcs_from_interleaved_ecus(protocol_):
+    # ECU 0x18 replies between two frames from ECU 0x10.
+    messages = protocol_([])([
+        "48 6B 10 47 01 33 01 04 03 00 FF",
+        "48 6B 18 47 C1 23 00 00 00 00 FF",
+        "48 6B 10 47 03 01 00 00 00 00 FF",
+    ])
+
+    assert [(m.tx_id, len(m.frames)) for m in messages] == [(0x10, 2), (0x18, 1)]
+    response = commands.GET_CURRENT_DTC(messages)
+    assert [code for code, _ in response.value] == ["P0133", "P0104", "P0300", "P0301", "U0123"]
+
+
+@pytest.mark.parametrize("protocol_", LEGACY_PROTOCOLS)
 def test_pending_dtc_rejects_mixed_response_modes(protocol_):
     assert protocol_([])([
         "48 6B 10 47 01 33 00 00 00 00 FF",
