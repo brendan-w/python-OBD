@@ -163,7 +163,10 @@ class Async(OBD):
 
             if c in self.__commands:
                 # if a callback was specified, only remove the callback
-                if hasattr(callback, "__call__") and (callback in self.__callbacks[c]):
+                if hasattr(callback, "__call__"):
+                    if callback not in self.__callbacks[c]:
+                        return
+
                     self.__callbacks[c].remove(callback)
 
                     # if no more callbacks are left, remove the command entirely
