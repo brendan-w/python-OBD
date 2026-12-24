@@ -99,9 +99,11 @@ def test_pressure():
 
 
 def test_evap_pressure():
-    pass
-    # TODO
-    # assert d.evap_pressure(m("4100"+"0000")) == 0.0 * Unit.PA)
+    assert d.evap_pressure(m("4100" + "0000")) == 0.0 * Unit.pascal
+    assert d.evap_pressure(m("4100" + "0080")) == 32.0 * Unit.pascal
+    assert d.evap_pressure(m("4100" + "7FFF")) == 8191.75 * Unit.pascal
+    assert d.evap_pressure(m("4100" + "8000")) == -8192.0 * Unit.pascal
+    assert d.evap_pressure(m("4100" + "FFFF")) == -0.25 * Unit.pascal
 
 
 def test_abs_evap_pressure():
