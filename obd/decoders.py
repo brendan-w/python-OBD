@@ -392,7 +392,7 @@ def parse_dtc(_bytes):
     """ converts 2 bytes into a DTC code """
 
     # check validity (also ignores padding that the ELM returns)
-    if (len(_bytes) != 2) or (_bytes == (0, 0)):
+    if (len(_bytes) != 2) or not any(_bytes):
         return None
 
     # BYTES: (16,      35      )
