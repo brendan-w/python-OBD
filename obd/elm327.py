@@ -247,6 +247,10 @@ class ELM327:
 
         # -------------- 0100 (first command, SEARCH protocols) --------------
         r0100 = self.__send(b"0100", delay=1)
+        # A late 0100 reply could be mistaken for the response to ATDPN.
+        if r0100 and r0100[-1].upper() == "SEARCHING...":
+            logger.error("Protocol search ended without a response")
+            return False
         if self.__has_message(r0100, "UNABLE TO CONNECT"):
             logger.error("Failed to query protocol 0100: unable to connect")
             return False
